@@ -158,8 +158,10 @@ document.querySelectorAll(".demo-screen").forEach((screen) => {
   });
 });
 
-/* ---- Contact form: validate, then deliver to the inbox via FormSubmit ---- */
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/work@buildalphaanalytics.com";
+/* ---- Contact form: validate, then deliver to the inbox via Web3Forms ---- */
+const FORM_ENDPOINT = "https://api.web3forms.com/submit";
+// Web3Forms access keys are public by design; this one delivers to the owner's Gmail.
+const WEB3FORMS_KEY = "a40c4005-17b1-4bb3-a30a-9642271900d2";
 const form = document.getElementById("enquiry-form");
 const note = document.getElementById("enquiry-note");
 if (form && note) {
@@ -193,37 +195,32 @@ if (form && note) {
     const d = new FormData(form);
     if (d.get("_honey")) return;
     const payload = {
+      access_key: WEB3FORMS_KEY,
+      subject: `New enquiry from ${d.get("name")} (Build Alpha website)`,
+      from_name: "Build Alpha Analytics website",
+      replyto: d.get("email"),
       name: d.get("name"),
       email: d.get("email"),
       company: d.get("company") || "-",
       message: d.get("message"),
-      _subject: `New enquiry from ${d.get("name")} (Build Alpha website)`,
-      _template: "table",
-      _captcha: "false",
     };
 
     const label = sendBtn.textContent;
     sendBtn.disabled = true;
     sendBtn.textContent = "Sending…";
     setNote("");
+    // FormSubmit can take 10s+ to answer; tell the visitor it is still working
+    const slowTimer = setTimeout(() => { sendBtn.textContent = "Still sending…"; }, 8000);
 
-    fetch(FORM_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((r) => r.json().then((body) => ({ ok: r.ok, body })))
+    sendEnquiry(payload)
       .then((res) => {
-        if (!res.ok || String(res.body.success) !== "true") {
-          // FormSubmit explains failures (e.g. "This form needs Activation") in body.message
-          console.warn("FormSubmit did not accept the enquiry:", res.body && res.body.message);
-          throw new Error("send failed");
+        if (res.ok) {
+          form.reset();
+          setNote(`Thank you. Your enquiry has been sent, and we will reply to ${payload.email} soon.`);
+          return;
         }
-        form.reset();
-        setNote(`Thank you. Your enquiry has been sent, and we will reply to ${payload.email} soon.`);
-      })
-      .catch(() => {
-        setNote("Sorry, that did not send. ", true);
+        console.warn("Enquiry not sent:", res.reason);
+        setNote(`Sorry, that did not send (${res.reason}). `, true);
         const a = document.createElement("a");
         a.href =
           "mailto:work@buildalphaanalytics.com?subject=" + encodeURIComponent(`Enquiry from ${payload.name}`) +
@@ -232,10 +229,41 @@ if (form && note) {
         note.appendChild(a);
       })
       .finally(() => {
+        clearTimeout(slowTimer);
         sendBtn.disabled = false;
         sendBtn.textContent = label;
       });
   });
+
+  // One POST with a 30s cap; retried once when the service is slow, down or rate-limiting.
+  // A clear refusal from the service (e.g. bad key or spam check) is not retried.
+  async function sendEnquiry(payload) {
+    let reason = "";
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal,
+        });
+        const body = await r.json().catch(() => ({}));
+        if (r.ok && String(body.success) === "true") return { ok: true };
+        reason = body.message || `the form service returned an error (${r.status})`;
+        if (r.ok) break;
+      } catch (err) {
+        reason = err.name === "AbortError"
+          ? "the form service took too long to respond"
+          : "the form service could not be reached";
+      } finally {
+        clearTimeout(timer);
+      }
+      if (attempt === 1) await new Promise((res) => setTimeout(res, 1500));
+    }
+    return { ok: false, reason };
+  }
 
   form.addEventListener("input", (e) => {
     e.target.classList.remove("is-invalid");
