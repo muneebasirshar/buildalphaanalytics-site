@@ -484,7 +484,13 @@ section {
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 3rem; }
 .footer-wordmark { font-family: var(--font-display); letter-spacing: 0.24em; font-size: 0.8rem; margin-bottom: 1rem; }
 .footer-brand p { color: var(--text-dim); font-size: 0.92rem; max-width: 320px; margin-bottom: 1rem; }
-.footer-brand a { font-size: 0.9rem; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+.footer-brand a { font-size: 0.9rem; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--rule-strong); transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.footer-brand a:hover { color: var(--accent); border-color: var(--accent); }
+.footer-contact { display: grid; gap: 1rem; }
+.footer-contact li { display: grid; gap: 0.3rem; justify-items: start; }
+.footer-contact .mini-label { margin-bottom: 0; }
+.contact-links { display: grid; gap: 1rem; justify-items: start; margin-top: 1.5rem; }
+.contact-links .text-link.big { margin-top: 0; }
 .footer-col { display: grid; align-content: start; gap: 0.55rem; }
 .footer-col a { font-size: 0.9rem; color: var(--text-dim); text-decoration: none; transition: color 0.3s; }
 .footer-col a:hover { color: var(--accent); }
