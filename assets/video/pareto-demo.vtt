@@ -18,5 +18,17 @@ Set a target ROI, and every channel and month below it gets flagged.
 00:33.450 --> 00:35.640
 One click resets to defaults.
 
-00:44.000 --> 00:46.300
+00:36.300 --> 00:37.900
+Every cell is editable.
+
+00:38.240 --> 00:43.600
+ROI and totals recompute instantly, with no round trip to a database.
+
+00:44.000 --> 00:46.280
+Switch tabs to compare allocated budget,
+
+00:46.680 --> 00:49.800
+actual spend and revenue generated, month by month.
+
+00:53.200 --> 00:55.500
 Built by Build Alpha Analytics.
