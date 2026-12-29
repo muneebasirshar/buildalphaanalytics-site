@@ -282,7 +282,9 @@ section {
   transition: transform 0.9s var(--ease);
 }
 .demo-screen:hover, .demo-screen.is-playing { transform: none; }
-.demo-screen video { display: block; width: 100%; height: auto; aspect-ratio: 1154 / 1242; background: #0e1219; }
+.demo-screen video { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 1154 / 1242); background: #0e1219; }
+.demo--wide { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.demo--wide .demo-screen { max-width: 760px; }
 .demo-play {
   position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap;
