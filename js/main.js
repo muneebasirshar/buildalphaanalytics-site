@@ -109,6 +109,55 @@ document.querySelectorAll("video.bg-video, video.inline-video").forEach((video) 
   videoObserver.observe(video);
 });
 
+/* ---- Dashboard demo: silent preview loop in view, button plays the voice-over cut ---- */
+document.querySelectorAll(".demo-screen").forEach((screen) => {
+  const video = screen.querySelector("video");
+  const btn = screen.querySelector(".demo-play");
+  const label = btn.querySelector("span");
+  let loaded = false;
+  const load = () => {
+    if (loaded) return;
+    loaded = true;
+    const small = window.matchMedia("(max-width: 780px)").matches;
+    video.src = small ? video.dataset.srcMobile : video.dataset.src;
+  };
+  const preview = () => {
+    screen.classList.remove("is-playing");
+    video.controls = false;
+    video.muted = true;
+    video.loop = true;
+    if (!reduceMotion) video.play().catch(() => {});
+  };
+  new IntersectionObserver(
+    (entries) => {
+      entries.forEach(({ isIntersecting }) => {
+        if (isIntersecting) {
+          load();
+          if (!screen.classList.contains("is-playing")) preview();
+        } else if (!video.paused) {
+          video.pause();
+        }
+      });
+    },
+    { rootMargin: "25% 0px" }
+  ).observe(screen);
+  btn.addEventListener("click", () => {
+    load();
+    screen.classList.add("is-playing");
+    video.loop = false;
+    video.muted = false;
+    video.controls = true;
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  });
+  video.addEventListener("ended", () => {
+    if (!screen.classList.contains("is-playing")) return;
+    label.textContent = "Watch again with voice-over";
+    video.currentTime = 0;
+    preview();
+  });
+});
+
 /* ---- Contact form: validate, then deliver to the inbox via FormSubmit ---- */
 const FORM_ENDPOINT = "https://formsubmit.co/ajax/work@buildalphaanalytics.com";
 const form = document.getElementById("enquiry-form");

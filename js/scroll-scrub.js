@@ -10,9 +10,11 @@ if (canvas && heroSection) {
   let loadedCount = 0;
   let currentFrame = -1;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Portrait screens get a native-resolution 9:16 crop instead of a stretched slice of the 16:9 frames.
+  const frameDir = window.innerWidth < window.innerHeight ? "assets/frames/hero-portrait" : "assets/frames/hero";
 
   function frameUrl(i) {
-    return `assets/frames/hero/frame-${String(i + 1).padStart(4, "0")}.jpg`;
+    return `${frameDir}/frame-${String(i + 1).padStart(4, "0")}.jpg`;
   }
 
   function resizeCanvas() {
@@ -74,7 +76,7 @@ if (canvas && heroSection) {
 
     let manifest;
     try {
-      const res = await fetch("assets/frames/hero/manifest.json");
+      const res = await fetch(`${frameDir}/manifest.json`);
       manifest = await res.json();
     } catch (e) {
       return;
